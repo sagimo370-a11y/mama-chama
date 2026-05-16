@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chama Web System</title>
+  <style>
+    /* Step 3: Styling */
+    body { font-family: Arial, sans-serif; margin:0; background:#f4f4f4; }
+    header { background:#2c3e50; color:white; padding:1em; }
+    nav button { margin:5px; padding:10px; background:#3498db; color:white; border:none; cursor:pointer; }
+    nav button:hover { background:#2980b9; }
+    main { padding:2em; background:white; }
+    table { border-collapse: collapse; width:100%; margin-top:1em; }
+    th,td { border:1px solid #ccc; padding:5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Chama Dashboard</h1>
+    <!-- Step 2: Navigation -->
+    <nav id="nav">
+      <button onclick="showModule('registration')">Registration</button>
+      <button onclick="showModule('contributions')">Contributions</button>
+      <button onclick="showModule('loans')">Loans</button>
+      <button onclick="showModule('meetings')">Meetings</button>
+    </nav>
+  </header>
+
+  <main id="content"></main>
+
+  <script>
+    /* Step 5: Temporary Data Storage with Step 7 Persistence */
+    let members = JSON.parse(localStorage.getItem('members')) || [];
+    let contributions = JSON.parse(localStorage.getItem('contributions')) || [];
+    let loans = JSON.parse(localStorage.getItem('loans')) || [];
+    let meetings = JSON.parse(localStorage.getItem('meetings')) || [];
+
+    /* Step 4: Module Switching */
+    function showModule(module){
+      let content = document.getElementById('content');
+      if(module==='registration'){
+        content.innerHTML = `
+          <h2>Member Registration</h2>
+          <form id="regForm">
+            <input type="text" placeholder="Name" required><br>
+            <input type="email" placeholder="Email" required><br>
+            <button type="submit">Register</button>
+          </form>
+          <h3>Registered Members</h3>
+          ${renderTable(members,["name","email"])}
+        `;
+        document.getElementById('regForm').addEventListener('submit', registerMember);
+      }
+      else if(module==='contributions'){
+        content.innerHTML = `
+          <h2>Contributions</h2>
+          <form id="contribForm">
+            <input type="number" min="1" placeholder="Amount" required><br>
+            <button type="submit">Add Contribution</button>
+          </form>
+          <h3>Contributions List</h3>
+          ${renderTable(contributions,["amount"])}
+        `;
+        document.getElementById('contribForm').addEventListener('submit', addContribution);
+      }
+      else if(module==='loans'){
+        content.innerHTML = `
+          <h2>Loan Requests</h2>
+          <form id="loanForm">
+            <input type="number" min="1" placeholder="Amount" required><br>
+            <button type="submit">Request Loan</button>
+          </form>
+          <h3>Loan Requests</h3>
+          ${renderTable(loans,["amount"])}
+        `;
+        document.getElementById('loanForm').addEventListener('submit', requestLoan);
+      }
+      else if(module==='meetings'){
+        content.innerHTML = `
+          <h2>Meeting Scheduler</h2>
+          <form id="meetingForm">
+            <input type="date" required><br>
+            <input type="text" placeholder="Agenda" required><br>
+            <button type="submit">Schedule Meeting</button>
+          </form>
+          <h3>Scheduled Meetings</h3>
+          ${renderTable(meetings,["date","agenda"])}
+        `;
+        document.getElementById('meetingForm').addEventListener('submit', scheduleMeeting);
+      }
+    }
+
+    /* Step 6: Hook Forms to Data + Step 9 Validation */
+    function registerMember(e){
+      e.preventDefault();
+      let name = e.target.querySelector('input[type=text]').value;
+      let email = e.target.querySelector('input[type=email]').value;
+      if(members.some(m=>m.email===email)){
+        alert("Email already registered!");
+        return;
+      }
+      members.push({name,email});
+      localStorage.setItem('members', JSON.stringify(members));
+      alert("Member registered!");
+      showModule('registration');
+    }
+
+    function addContribution(e){
+      e.preventDefault();
+      let amount = e.target.querySelector('input[type=number]').value;
+      contributions.push({amount});
+      localStorage.setItem('contributions', JSON.stringify(contributions));
+      alert("Contribution added!");
+      showModule('contributions');
+    }
+
+    function requestLoan(e){
+      e.preventDefault();
+      let amount = e.target.querySelector('input[type=number]').value;
+      loans.push({amount});
+      localStorage.setItem('loans', JSON.stringify(loans));
+      alert("Loan requested!");
+      showModule('loans');
+    }
+
+    function scheduleMeeting(e){
+      e.preventDefault();
+      let date = e.target.querySelector('input[type=date]').value;
+      let agenda = e.target.querySelector('input[type=text]').value;
+      meetings.push({date,agenda});
+      localStorage.setItem('meetings', JSON.stringify(meetings));
+      alert("Meeting scheduled!");
+      showModule('meetings');
+    }
+
+    /* Step 8: Display Data */
+    function renderTable(data,fields){
+      if(data.length===0) return "<p>No records yet.</p>";
+      let headers = fields.map(f=>`<th>${f}</th>`).join("");
+      let rows = data.map(d=>`<tr>${fields.map(f=>`<td>${d[f]}</td>`).join("")}</tr>`).join("");
+      return `<table><tr>${headers}</tr>${rows}</table>`;
+    }
+
+    /* Step 11: Backend Integration placeholder */
+    // Replace localStorage with Firebase/MySQL/MongoDB calls here if needed.
+
+    // Start directly with registration module (no login)
+    showModule('registration');
+  </script>
+</body>
+</html>
